@@ -1,36 +1,122 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LLM Evaluation Framework
+
+A Next.js web application for evaluating Large Language Model responses using customizable rubrics and Claude as an automated judge.
+
+## Features
+
+- **Multi-provider support**: Evaluate models from OpenAI, Anthropic, and Google
+- **CSV-based configuration**: Define use cases and evaluation rubrics via CSV files
+- **Automated judging**: Uses Claude to score responses against your rubric criteria
+- **Side-by-side comparison**: Compare performance across multiple models simultaneously
+
+## Supported Models
+
+| Provider | Models |
+|----------|--------|
+| OpenAI | GPT-4o, GPT-4 Turbo, GPT-3.5 Turbo |
+| Anthropic | Claude 3.5 Sonnet, Claude 3 Opus, Claude 3 Haiku |
+| Google | Gemini 1.5 Pro, Gemini 1.5 Flash |
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- API keys for the providers you want to evaluate
+
+### Installation
+
+```bash
+npm install
+```
+
+### Environment Variables
+
+Create a `.env.local` file with your API keys:
+
+```env
+OPENAI_API_KEY=your_openai_key
+ANTHROPIC_API_KEY=your_anthropic_key
+GOOGLE_API_KEY=your_google_key
+```
+
+Note: `ANTHROPIC_API_KEY` is required for the judge functionality.
+
+### Running the Application
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Usage
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Prepare Your CSV Files
 
-## Learn More
+**Use Cases CSV** (`id`, `name`, `prompt`, `expected_behavior`):
 
-To learn more about Next.js, take a look at the following resources:
+```csv
+id,name,prompt,expected_behavior
+1,Code Generation,"Write a Python function that returns the sum of even numbers","Should produce a working Python function with correct logic"
+2,Text Summarization,"Summarize this text in 2-3 sentences...","Should provide a concise and accurate summary"
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Rubric CSV** (`use_case_id`, `criteria`, `max_points`, `description`):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```csv
+use_case_id,criteria,max_points,description
+1,Correctness,40,The function produces correct output for various inputs
+1,Code Quality,30,The code is clean and follows best practices
+1,Efficiency,30,The solution uses an efficient approach
+```
 
-## Deploy on Vercel
+Sample files are provided in the `samples/` directory.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 2. Upload Files
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Upload your use cases and rubric CSV files through the web interface.
+
+### 3. Select Models
+
+Choose which models you want to evaluate from the available list.
+
+### 4. Run Evaluation
+
+Click "Run Evaluation" to send prompts to selected models and have Claude judge the responses against your rubric.
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── api/
+│   │   ├── evaluate/   # Evaluation endpoint
+│   │   └── models/     # Available models endpoint
+│   ├── layout.tsx
+│   └── page.tsx
+├── components/
+│   ├── FileUpload.tsx
+│   ├── ModelSelector.tsx
+│   ├── ResultsTable.tsx
+│   └── RubricPreview.tsx
+└── lib/
+    ├── csv-parser.ts   # CSV parsing utilities
+    ├── judge.ts        # Claude judge implementation
+    ├── llm-clients.ts  # LLM provider clients
+    └── types.ts        # TypeScript types
+```
+
+## Tech Stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+- Anthropic SDK
+- OpenAI SDK
+- Google Generative AI SDK
+
+## License
+
+MIT

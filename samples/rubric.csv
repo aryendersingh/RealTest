@@ -1,0 +1,10 @@
+use_case_id,criteria,max_points,description
+1,Correctness,40,The function produces correct output for various inputs including empty lists and lists with no even numbers
+1,Code Quality,30,The code is clean, readable, and follows Python best practices
+1,Efficiency,30,The solution uses an efficient approach without unnecessary operations
+2,Accuracy,40,The summary accurately captures the main points without introducing errors
+2,Conciseness,30,The summary is appropriately brief while maintaining clarity
+2,Completeness,30,All key information (timing, location, impact) is included
+3,Logical Validity,50,Correctly identifies whether the conclusion follows from the premises
+3,Explanation Quality,30,Provides a clear and understandable explanation of the reasoning
+3,Technical Accuracy,20,Uses correct logical terminology and concepts

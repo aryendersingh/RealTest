@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { callModel } from '@/lib/llm-clients';
 import { judgeResponse } from '@/lib/judge';
+import { appendResultToCSV } from '@/lib/csv-writer';
 import {
   UseCase,
   RubricItem,
@@ -82,12 +83,15 @@ export async function POST(request: NextRequest) {
           results.push(result);
           modelScores[modelId] += judgeResult.totalScore;
           modelMaxScores[modelId] += judgeResult.maxPossible;
+
+          // Write result to CSV immediately
+          await appendResultToCSV(result);
         } catch (error) {
           console.error(`Error evaluating ${modelId} for use case ${useCase.id}:`, error);
 
           // Add a failed result
           const maxPossible = useCaseRubric.reduce((sum, r) => sum + r.max_points, 0);
-          results.push({
+          const errorResult: UseCaseResult = {
             useCaseId: useCase.id,
             useCaseName: useCase.name,
             modelId: modelId,
@@ -101,8 +105,16 @@ export async function POST(request: NextRequest) {
             })),
             totalScore: 0,
             maxPossible: maxPossible,
-          });
+          };
+          results.push(errorResult);
           modelMaxScores[modelId] += maxPossible;
+
+          // Write error result to CSV
+          try {
+            await appendResultToCSV(errorResult);
+          } catch (csvError) {
+            console.error('Failed to write error result to CSV:', csvError);
+          }
         }
       }
     }

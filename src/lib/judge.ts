@@ -45,9 +45,7 @@ ${modelResponse}
 ${rubricText}
 
 ## Instructions:
-Evaluate the response against each criterion in the rubric. For each criterion:
-1. Assign a score from 0 to the maximum points allowed
-2. Provide a brief reasoning for your score
+Evaluate the response against each criterion in the rubric. For each criterion, assign a score from 0 to the maximum points allowed.
 
 Return your evaluation as a JSON object with this exact structure:
 {
@@ -55,8 +53,7 @@ Return your evaluation as a JSON object with this exact structure:
     {
       "criteria": "criterion name",
       "score": <number>,
-      "maxPoints": <number>,
-      "reasoning": "brief explanation"
+      "maxPoints": <number>
     }
   ]
 }
@@ -83,7 +80,6 @@ Return ONLY the JSON object, no other text.`;
       criteria: s.criteria,
       score: Math.min(Math.max(0, s.score), s.maxPoints),
       maxPoints: s.maxPoints,
-      reasoning: s.reasoning,
     }));
 
     const totalScore = scores.reduce((sum, s) => sum + s.score, 0);
@@ -97,7 +93,6 @@ Return ONLY the JSON object, no other text.`;
         criteria: r.criteria,
         score: 0,
         maxPoints: r.max_points,
-        reasoning: 'Failed to parse judge response',
       })),
       totalScore: 0,
       maxPossible: rubricItems.reduce((sum, r) => sum + r.max_points, 0),

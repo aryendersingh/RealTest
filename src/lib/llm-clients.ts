@@ -34,6 +34,10 @@ function getGoogleClient(): GoogleGenerativeAI {
   return googleClient;
 }
 
+function getSystemPrompt(): string {
+  return process.env.SYSTEM_PROMPT || 'You are a helpful assistant.';
+}
+
 export async function callModel(modelId: string, prompt: string): Promise<string> {
   const modelConfig = AVAILABLE_MODELS.find((m) => m.id === modelId);
   if (!modelConfig) {
@@ -54,19 +58,41 @@ export async function callModel(modelId: string, prompt: string): Promise<string
 
 async function callOpenAI(model: ModelConfig, prompt: string): Promise<string> {
   const client = getOpenAIClient();
+  const systemPrompt = getSystemPrompt();
+
+  // O1 reasoning models and newer models (o3, gpt-4o, gpt-5.x) don't support system messages
+  // and use max_completion_tokens instead of max_tokens
+  const isO1Model = model.modelId.startsWith('o1');
+  const usesMaxCompletionTokens = isO1Model ||
+    model.modelId.startsWith('o3') ||
+    model.modelId.startsWith('gpt-4o') ||
+    model.modelId.startsWith('gpt-5');
+
+  const messages = isO1Model
+    ? [{ role: 'user', content: `${systemPrompt}\n\n${prompt}` }]
+    : [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: prompt }
+      ];
+
   const response = await client.chat.completions.create({
     model: model.modelId,
-    messages: [{ role: 'user', content: prompt }],
-    max_tokens: 4096,
+    messages,
+    ...(usesMaxCompletionTokens
+      ? { max_completion_tokens: 4096 }
+      : { max_tokens: 4096 }
+    ),
   });
   return response.choices[0]?.message?.content || '';
 }
 
 async function callAnthropic(model: ModelConfig, prompt: string): Promise<string> {
   const client = getAnthropicClient();
+  const systemPrompt = getSystemPrompt();
   const response = await client.messages.create({
     model: model.modelId,
     max_tokens: 4096,
+    system: systemPrompt,
     messages: [{ role: 'user', content: prompt }],
   });
   const textBlock = response.content.find((block) => block.type === 'text');
@@ -75,7 +101,11 @@ async function callAnthropic(model: ModelConfig, prompt: string): Promise<string
 
 async function callGoogle(model: ModelConfig, prompt: string): Promise<string> {
   const client = getGoogleClient();
-  const genModel = client.getGenerativeModel({ model: model.modelId });
+  const systemPrompt = getSystemPrompt();
+  const genModel = client.getGenerativeModel({
+    model: model.modelId,
+    systemInstruction: systemPrompt,
+  });
   const result = await genModel.generateContent(prompt);
   const response = result.response;
   return response.text();

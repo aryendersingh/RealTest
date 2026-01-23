@@ -206,15 +206,12 @@ export function ResultsTable({ results }: ResultsTableProps) {
                                             {score.score} / {score.maxPoints}
                                           </span>
                                         </div>
-                                        <div className="progress-bar mb-2">
+                                        <div className="progress-bar">
                                           <div
                                             className="progress-bar-fill"
                                             style={{ width: `${scorePercentage}%` }}
                                           />
                                         </div>
-                                        <p className="text-xs text-[var(--text-muted)] italic">
-                                          {score.reasoning}
-                                        </p>
                                       </div>
                                     );
                                   })}
